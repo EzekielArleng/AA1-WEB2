@@ -1,0 +1,125 @@
+@font-face {
+    font-family: 'Poppins Black';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Black.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Black Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-BlackItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Bold';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Bold.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Bold Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-BoldItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Extra Bold';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-ExtraBold.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Extra Bold Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-ExtraBoldItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Extra Light';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-ExtraLight.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Extra Light Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-ExtraLightItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Italic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Light';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Light.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Light Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-LightItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Medium';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Medium.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Medium Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-MediumItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Regular';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Regular.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Semi Bold';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-SemiBold.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Semi Bold Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-SemiBoldItalic.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Thin';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-Thin.ttf'), format('ttf');
+}
+
+@font-face {
+    font-family: 'Poppins Thin Italic';
+    font-weight: normal;
+    font-style: normal;
+    src: url('Poppins-ThinItalic.ttf'), format('ttf');
+}

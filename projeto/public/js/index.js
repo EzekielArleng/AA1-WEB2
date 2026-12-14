@@ -24,3 +24,4 @@ function loadBg() {
 }
 
 window.addEventListener("load", loadBg);
+window.addEventListener("resize", loadBg);

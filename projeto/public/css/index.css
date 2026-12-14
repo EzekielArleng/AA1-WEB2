@@ -1,11 +1,35 @@
+/* Cores */
+:root {
+    --ufscarro-orange: #ffaa66;
+    --pale-gray: #fafafa;
+    --obsidian-glass: #5e5e5e;
+    --shadow: rgb(0 0 0 / 25%);
+}
+
+/* Definições base */
 html,
 body {
     margin: 0;
     padding: 0;
     width: 100%;
     height: 100%;
+    font-family: 'Poppins Regular';
 }
 
+/* Animação de load da página de login */
+#login-page {
+    animation-name: fade-slide-in;
+    animation-delay: 1s;
+    animation-duration: 1s;
+    animation-fill-mode: backwards;
+}
+
+@keyframes fade-slide-in {
+    from { transform: translate(0%, -50%); opacity: 0.0; }
+    to   { transform: translate(0%, 0%);  opacity: 1.0; }
+}
+
+/* Styles da estrada */
 #bg {
     display: block;
     position: fixed;
@@ -15,13 +39,11 @@ body {
     border: 0;
     z-index: -1;
 }
-
 .estrada {
     fill: none;
     stroke-width: 80px;
     stroke: #5E5E5D;
 }
-
 .estrada_linha {
     fill: none;
     stroke-width: 12px;
@@ -29,127 +51,124 @@ body {
     stroke-dasharray: 40;
 }
 
-.container {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 32px;
-    box-sizing: border-box;
+/* Todas as páginas terão width e height da viewport */
+.page {
+    width: 100%;
+    height: 100%;
 }
 
-.content-area {
-    min-width: min(600px, (100%-32px));
-    min-height: 300px;
-    box-sizing: border-box;
-    background-color: #fafafa;
-    border-radius: 22px;
-    box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
-}
-
-.content-area h1 {
-    margin: 36px;
-    text-align: center;
-    font-size: 2rem;
-    font-weight: 700;
-}
-
-.content-area form {
+/* Container flex da página de login */
+#flex-container {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: 24px;
-}
 
-.input {
+    width: 480px;
+    height: 80%;
+
+    margin: auto; 
+
     position: relative;
+    top: 10%;
+    z-index: 1;
 
-    padding: 12px 14px 8px;
-    margin: 0;
+    border-radius: 20px;
 
-    border: 2px solid #bababa;
-    border-bottom-color: #5E5E5E;
-    border-radius: 12px;
-
-    background-color: #fafafa;
-
-    transition: border-color 0.2s ease;
-
+    background-color: var(--pale-gray);
+    box-shadow: 1px 1px 6px var(--shadow), -1px -1px 6px var(--shadow);
+    
+    padding: 20px;
+    box-sizing: border-box;
 }
 
-.input label {
-    position: absolute;
-    top: -12px;
-    left: 12px;
-
-    padding: 0 6px;
-
-    background-color: #fafafa;
-    color: #5e5e5e;
-
-    font-size: 0.8rem;
-    font-weight: 600;
-
-}
-
-.input input {
+/* Logo na página de login */
+#ufscarro-login {
     display: block;
-    width: 80%;
-    height: 38px;
+    width: 90%;
+    height: auto;
+}
 
-    padding: 0;
-    margin: 0;
+/* H1 na página de login */
+#login {
+    text-align: center;
+    font-size: 5vh;
+    font-family: 'Poppins Bold';
+}
 
+.input-box {
+    width: 100%;
+    position: relative;
+}
+
+.input-box label {
+    position: absolute;
+    z-index: 3;
+    top: -12px;
+    left: 18px;
+    background-color: var(--pale-gray);
+    border: 2px solid var(--pale-gray);
+
+    transition: transform 0.2s;
+}
+
+.input-box input {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    border-radius: 12px;
+    padding: 16px 8px;
+    box-sizing: border-box;
+    border: 2px solid var(--obsidian-glass);
+    outline: none;
+    background-color: var(--pale-gray);
+
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+input[type=submit] {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    border-radius: 12px;
+    padding: 16px 8px;
+    box-sizing: border-box;
+    background-color: var(--ufscarro-orange);
     border: none;
     outline: none;
-
-    background: transparent;
-    color: #292929;
-
-    font-family: inherit;
-    font-size: 1rem;
-
-}
-
-.input {
-    border-color: #ffaa66;
-    box-shadow: 0 0 0 3px rgb(255 170 102 / 20%);
-}
-
-.submit {
-    display: block;
-    width: 80%;
-    min-height: 52px;
-
-    align-self: center;
-
-    padding: 20px 20px 20px 20px;
-
-    border: none;
-    border-radius: 12px;
-
-    background-color: #ff9847;
-
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 700;
-
     cursor: pointer;
-    transition: background-color 0.2s ease,
-        transform 0.2s ease;
+    box-shadow: 0 0 4px var(--shadow);
+    font-family: 'Poppins Bold';
 
+    transition: background-color 0.2s, transform 0.2s;
+}
+.input-box input:focus {
+    border-color: var(--ufscarro-orange);
+    transform: scale(1.02);
 }
 
-@media (max-width: 480px) {
-    .content-area {
-        padding: 26px 20px;
-        border-radius: 18px;
-    }
+.input-box:focus-within label {
+    transform: scale(1.02);
+}
 
-    .content-area h1 {
-        font-size: 1.7rem;
-        margin-bottom: 32px;
-    }
+input[type=submit]:hover {
+    background-color: #ff8822;
+    transform: scale(1.02);
+}
 
+input[type=submit]:active {
+    background-color: #ffbb88;
+    transform: scale(0.98);
+}
+
+@media screen and (max-width: 480px) {
+    #flex-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        top: 0;
+    }
 }

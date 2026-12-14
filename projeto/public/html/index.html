@@ -5,18 +5,17 @@
     <title>UFSCarro - Login</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/Poppins/style.css" />
+    <link rel="stylesheet" href="/assets/ubuntu-webfont/style.css" />
     <link rel="stylesheet" href="/css/index.css" />
     <script src="/js/index.js" defer></script>
 </head>
 
 <body>
-    <svg id="bg" aria-hidden="true"></svg>
+    <!-- <svg id="bg" aria-hidden="true"></svg>
     <div class="container">
         <div class="content-area">
-            <img src="/img/logo.png"/>
+            <img id="ufscarro-login" src="/img/logo.png"/>
             <h1>Login</h1>
             <form action="/main" method="POST">
                 <div class="email input">
@@ -30,6 +29,26 @@
                 <input type="submit" value="Login" class="submit"/>
             </form>
         </div>
+    </div> -->
+    <div id="login-page" class="page">
+        <svg id="bg" aria-hidden="true"></svg>
+        <form id="flex-container" action="/main" method="POST">
+            <img id="ufscarro-login" src="/img/logo.png" />
+            
+            <h1 id="login">Login</h1>
+
+            <div class="input-box">
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" placeholder="E-mail" class="login-input" />
+            </div>
+                
+            <div class="input-box">
+                <label for="pass">Senha</label>
+                <input id="pass" name="pass" type="password" placeholder="Senha" class="login-input" />
+            </div>
+            
+            <input type="submit" value="Login" class="submit" />
+        </form>
     </div>
 </body>
 

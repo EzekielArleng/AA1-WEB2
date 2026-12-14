@@ -10,6 +10,8 @@ app.get('/', (req, res) => {
 })
 
 app.post('/main', (req, res) => {
+    const email = req.body.email
+    const pass = req.body.pass
     res.sendFile(path.resolve(__dirname, "./public/html/main.html"))
 })
 
