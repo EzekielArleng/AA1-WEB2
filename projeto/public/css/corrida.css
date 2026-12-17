@@ -1,0 +1,188 @@
+/* Cores */
+:root {
+    --ufscarro-orange: #ffaa66;
+    --pale-gray: #fafafa;
+    --obsidian-glass: #5e5e5e;
+    --shadow: rgb(0 0 0 / 25%);
+}
+
+/* Definições base */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: 'Poppins Regular';
+}
+
+#corrida {
+    display: block;
+    position: fixed;
+    z-index: 50;
+    bottom: 0%;
+    background-color: var(--pale-gray);
+    border: none;
+    border-radius: 30px 30px 0 0;
+    padding: 20px;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
+    box-shadow: -2px 0 8px var(--shadow);
+
+    animation-name: slideIn1; 
+    animation-duration: 0.3s;
+    animation-delay: 1s;
+    animation-fill-mode: backwards; 
+}
+
+#corrida.slide-in {
+    animation-name: slideIn2;
+    animation-duration: 0.3s;
+    animation-fill-mode: both;
+}
+
+#corrida.slide-out {
+    animation-name: slideOut;
+    animation-duration: 0.3s;
+    animation-fill-mode: both;
+}
+
+@keyframes slideIn1 {
+    0% { position: absolute; bottom: -100%;}
+    100% { position: fixed; bottom: 0%; }
+}
+
+@keyframes slideIn2 {
+    0%   { position: absolute; bottom: -65%; }
+    100% { position: fixed; bottom: 0%; }
+}
+
+@keyframes slideOut {
+    0%   { position: absolute; bottom: 0%; }
+    100% { position: fixed; bottom: -65%; }
+}
+
+#corrida #slider {
+    cursor: pointer;
+    border-radius: 30% / 70%;
+    border: 4px solid dimgray;
+
+    width: 50px;
+    height: 0;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+#corrida h1, #corrida h2 {
+    font-family: 'Poppins Bold';
+}
+
+#corrida h1 {
+    font-size: 4vh;
+    text-align: center;
+    display: block;
+}
+
+#corrida h2 {
+    font-size: 3vh;
+    margin: 0;
+}
+
+#corrida p {
+    font-size: 2vh;
+    font-family: 'Ubuntu Regular';
+    margin: 0;
+}
+
+#corrida figure {
+    display: block;
+    float: left;
+    width: 30%;
+    height: auto;
+}
+
+#corrida figure img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid black;
+    outline: 3px solid var(--obsidian-glass);
+    border-radius: 20px;
+    box-shadow: 0 0 6px var(--shadow);
+}
+
+#corrida figure figcaption {
+    text-align: center;
+}
+
+#corrida main {
+    width: 60%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5vh;
+    justify-content: space-between;
+}
+
+#corrida section.group {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+#corrida button {
+    width: 100%;
+    border-radius: 12px;
+    padding: 16px 8px;
+    box-sizing: border-box;
+    background-color: var(--ufscarro-orange);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    box-shadow: 0 0 4px var(--shadow);
+    font-family: 'Poppins Bold';
+
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#corrida button:hover {
+    background-color: #ff8822;
+    transform: scale(1.02);
+}
+
+#corrida button:active {
+    background-color: #ffbb88;
+    transform: scale(0.98);
+}
+
+@media screen and (max-width: 1200px) {
+    #corrida main {
+        gap: 3vh;
+    }
+}
+
+@media screen and (max-width: 840px) {
+    #corrida {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #corrida figure {
+        width: 33%;
+        margin: auto;
+        float: none;
+    }
+
+    #corrida main {
+        width: 100%;
+        gap: 2vh;
+        align-items: center;
+    }
+
+    #corrida p, #corrida h2 {
+        text-align: center;
+    }
+}

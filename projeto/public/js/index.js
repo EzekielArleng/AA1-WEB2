@@ -160,11 +160,13 @@ loginForm.addEventListener("submit", async (event) => {
 
         await mountMapPage(responseText);
 
-        // Desativa animação de loading
-        document.getElementById("loading").classList.remove("opaque");
+        
     } catch (error) {
         console.error("Erro durante o login:", error);
         alert(error.message);
+    } finally {
+        // Desativa animação de loading
+        document.getElementById("loading").classList.remove("opaque");
     }
 });
 

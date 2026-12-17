@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <title>UFSCarro</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="stylesheet" href="/assets/Poppins/style.css" />
+    <link rel="stylesheet" href="/assets/ubuntu-webfont/style.css" />
+    <link rel="stylesheet" href="/assets/fontawesome-free-7.3.1-web/fontawesome-free-7.3.1-web/css/all.css" />
+    <link rel="stylesheet" href="/css/corrida.css" />
+
+    <script src="/js/corrida.js" defer></script>
+</head>
+
+<body>
+    <div id="corrida">
+
+        <hr id="slider">
+
+        <header>
+            <h1>Detalhes da Corrida</h1>
+        </header>
+
+        <figure>
+            <img src="/img/john-corrida.png" alt="John Corrida" />
+            <figcaption>John Corrida</figcaption>
+        </figure>
+
+        <main>
+            <div id="nome-motorista" class="line">
+                <h2>Nome do Motorista</h2>
+                <p>John Corrida</p>
+            </div>
+
+            <div id="origem" class="line">
+                <h2>Partida</h2>
+                <p>
+                    <%= origin %>
+                </p>
+            </div>
+
+            <div id="destino" class="line">
+                <h2>Chegada</h2>
+                <p>
+                    <%= dest %>
+                </p>
+            </div>
+
+            <section class="group">
+                <div class="row">
+                    <h2>Distância</h2>
+                    <p>
+                        <%= distance %>
+                    </p>
+                </div>
+
+                <div class="row">
+                    <h2>Preço</h2>
+                    <p>
+                        <%= price %>
+                    </p>
+                </div>
+
+                <div class="row">
+                    <h2>Duração da corrida</h2>
+                    <p>
+                        <%= duration %>
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <button id="confirm">Confirmar Corrida</button>
+
+    </div>
+</body>
+
+</html>

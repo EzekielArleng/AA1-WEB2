@@ -134,31 +134,48 @@ async function setDest() {
     document.getElementById("loading").classList.remove("opaque");
 }
 
-
 function drawRoute() {
-    document.getElementById("loading").classList.add("opaque");
+    return new Promise((resolve, reject) => {
+        const coordinates = [
+            originLatitude,
+            originLongitude,
+            destLatitude,
+            destLongitude
+        ];
 
-    const start = L.latLng(
-        Number(originLatitude),
-        Number(originLongitude)
-    );
+        if (!coordinates.every(Number.isFinite)) {
+            reject(new Error("Coordenadas inválidas."));
+            return;
+        }
 
-    const end = L.latLng(
-        Number(destLatitude),
-        Number(destLongitude)
-    );
+        const start = L.latLng(originLatitude, originLongitude);
+        const end = L.latLng(destLatitude, destLongitude);
 
-    // Verifica se as coordenadas são válidas
-    if (![originLatitude, originLongitude,
-        destLatitude, destLongitude].every(
-            value => Number.isFinite(Number(value))
-        )) {
-        throw new Error("Coordenadas inválidas.");
-    }
+        if (!map) {
+            reject(new Error("O mapa ainda não foi inicializado."));
+            return;
+        }
 
-    // Cria o controle somente na primeira execução
-    if (!routingControl) {
-        routingControl = L.Routing.control({
+        const onRouteFound = (event) => {
+            routingControl.off("routingerror", onRouteError);
+
+            const route = event.routes[0];
+
+            resolve({
+                distance: route.summary.totalDistance,
+                duration: route.summary.totalTime
+            });
+        };
+
+        const onRouteError = (event) => {
+            routingControl.off("routesfound", onRouteFound);
+
+            reject(new Error(
+                event.error?.message || "Erro ao calcular a rota."
+            ));
+        };
+
+        const options = {
             waypoints: [start, end],
 
             router: L.Routing.osrmv1({
@@ -168,16 +185,123 @@ function drawRoute() {
             addWaypoints: false,
             routeWhileDragging: false,
             draggableWaypoints: false
-        }).addTo(map);
+        };
 
-    } else {
-        // Atualiza os pontos caso o controle já exista
-        routingControl.setWaypoints([start, end]);
-    }
+        if (!routingControl) {
+            routingControl = L.Routing.control(options);
+        }
 
-    document.getElementById("loading").classList.remove("opaque");
+        routingControl.once("routesfound", onRouteFound);
+        routingControl.once("routingerror", onRouteError);
+
+        if (!routingControl._map) {
+            routingControl.addTo(map);
+        } else {
+            routingControl.setWaypoints([start, end]);
+        }
+    });
 }
 
+function formatDistance(meters) {
+    return `${(meters / 1000).toFixed(2)} km`;
+}
+
+function formatDuration(seconds) {
+    const totalSeconds = Math.round(seconds);
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const remainingSeconds = totalSeconds % 60;
+
+    return [
+        hours,
+        minutes,
+        remainingSeconds
+    ].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+function calculatePrice(meters) {
+    // Valores meramente ilustrativos.
+    const baseFare = 5.00;
+    const pricePerKm = 2.00;
+
+    const kilometers = meters / 1000;
+
+    return baseFare + kilometers * pricePerKm;
+}
+
+async function requestRide(route) {
+    const distance = formatDistance(route.distance);
+    const duration = formatDuration(route.duration);
+
+    const price = calculatePrice(route.distance).toLocaleString(
+        "pt-BR",
+        {
+            style: "currency",
+            currency: "BRL"
+        }
+    );
+
+    const formData = new URLSearchParams({
+        origin: origin.value,
+        dest: dest.value,
+        distance: distance,
+        price: price,
+        duration: duration
+    });
+
+    const response = await fetch("/corrida", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: formData.toString()
+    });
+
+    if (!response.ok) {
+        throw new Error("Não foi possível solicitar a corrida.");
+    }
+
+    return await response.text();
+}
+
+
+async function mountRidePage(html) {
+    const parser = new DOMParser();
+    const parsedHTML = parser.parseFromString(html, "text/html");
+
+    const ridePanel = parsedHTML.querySelector("#corrida");
+
+    if (!ridePanel) {
+        throw new Error("O HTML recebido não contém o painel da corrida.");
+    }
+
+    // Cria um espaço para o painel dentro da SPA.
+    let ridePage = document.getElementById("ride-page");
+
+    if (!ridePage) {
+        ridePage = document.createElement("div");
+        ridePage.id = "ride-page";
+        mapPage.appendChild(ridePage);
+    }
+
+    // Insere o painel.
+    ridePage.replaceChildren(
+        document.importNode(ridePanel, true)
+    );
+
+    // Carrega os estilos.
+    for (const link of parsedHTML.querySelectorAll(
+        'link[rel="stylesheet"][href]'
+    )) {
+        await loadStylesheet(link);
+    }
+
+    // Carrega os scripts depois de inserir o HTML.
+    for (const script of parsedHTML.querySelectorAll("script[src]")) {
+        await loadScript(script);
+    }
+}
 
 if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -204,20 +328,34 @@ if (navigator.geolocation) {
 locateButton.addEventListener("click", locateClick);
 origin.addEventListener("focusout", setOrigin);
 dest.addEventListener("focusout", setDest);
+
 rideButton.addEventListener("click", async (e) => {
     e.preventDefault();
 
-    document.getElementById("loading").classList.add("opaque");
+    const loading = document.getElementById("loading");
+
+    loading.classList.add("opaque");
 
     try {
+        // 1. Obtém as coordenadas dos endereços.
         await setOrigin();
         await setDest();
 
-        drawRoute();
+        // 2. Calcula a rota e aguarda o resultado.
+        const route = await drawRoute();
 
-        document.getElementById("loading").classList.remove("opaque");
+        // 3. Envia os dados para o Express.
+        const html = await requestRide(route);
+
+        // 4. Insere a página da corrida na SPA.
+        await mountRidePage(html);
 
     } catch (error) {
-        console.error("Erro ao calcular rota:", error);
+        console.error("Erro ao solicitar corrida:", error);
+        alert(error.message);
+
+    } finally {
+        loading.classList.remove("opaque");
     }
 });
+
