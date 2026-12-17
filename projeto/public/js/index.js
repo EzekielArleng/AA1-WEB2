@@ -53,35 +53,58 @@ function loadStylesheet(linkElement) {
     });
 }
 
+
 function loadScript(scriptElement) {
     const src = new URL(
         scriptElement.getAttribute("src"),
         window.location.href
     ).href;
 
+    console.log("Tentando carregar:", src);
+
     const alreadyLoaded = [...document.scripts]
         .some(script => script.src === src);
 
     if (alreadyLoaded) {
+        console.log("Script já carregado:", src);
         return Promise.resolve();
     }
 
     return new Promise((resolve, reject) => {
-        const script = scriptElement.cloneNode(true);
+        const script = document.createElement("script");
 
+        script.src = src;
         script.async = false;
-        script.onload = resolve;
-        script.onerror = () => reject(
-            new Error(`Erro ao carregar JavaScript: ${src}`)
-        );
+
+        script.onload = () => {
+            console.log("Script carregado com sucesso:", src);
+            resolve();
+        };
+
+        script.onerror = () => {
+            console.error("Falha ao carregar o script:", src);
+            reject(new Error(`Erro ao carregar JavaScript: ${src}`));
+        };
 
         document.body.appendChild(script);
     });
 }
 
+
 async function mountMapPage(html) {
     const parser = new DOMParser();
     const parsedHTML = parser.parseFromString(html, "text/html");
+
+    console.log("HTML recebido:", parsedHTML);
+
+    console.log(
+        "Scripts encontrados:",
+        [...parsedHTML.querySelectorAll("script")].map(script => ({
+            src: script.getAttribute("src"),
+            defer: script.defer,
+            type: script.type
+        }))
+    );
 
     const navbar = parsedHTML.querySelector("#flex-navbar");
     const map = parsedHTML.querySelector("#map");
