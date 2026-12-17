@@ -1,233 +1,203 @@
-(() => {
-    "use strict";
+// Variáveis para o Leaflet/OpenStreetMap
+let originLatitude = null;
+let originLongitude = null;
+let destLatitude = 0;
+let destLongitude = 0;
+let originMarker = null;
+let destMarker = null;
+let routingControl = null;
 
-    const originInput = document.getElementById("origin");
-    const destinationInput = document.getElementById("destination");
-    const locateButton = document.getElementById("locate-button");
-    const routeForm = document.getElementById("route-form");
-    const searchButton = document.getElementById("search-button");
-    const roleToggle = document.getElementById("role-toggle");
-    const passengerLabel = document.getElementById("passenger-label");
-    const driverLabel = document.getElementById("driver-label");
-    const statusBox = document.getElementById("status");
+// Variáveis dos elementos HTML
+let map = null;
+const locateButton = document.getElementById("locate-button");
+const origin = document.getElementById("origin");
+const dest = document.getElementById("dest");
+const rideButton = document.getElementById("ride-button");
 
-    let currentPosition = null;
-    let currentMarker = null;
-    let destinationMarker = null;
+// Função de gerar mapa para quando o sistema é inicializado
+// Função que pega a originLatitude e a originLongitude atuais
+// Função que gera o endereço de partida baseado na originLatitude e originLongitude atuais
+// Função que cri
 
-    function setStatus(message) {
-        statusBox.textContent = message;
-    }
+function formatAddress(address) {
+    if(!address) return "";
+    return [
+        address.road,
+        address.house_number,
+        address.suburb || address.neighbourhood,
+        address.city || address.town || address.village || address.municipality,
+        address.state,
+        address.postcode
+    ].filter(Boolean).join(", ");
+}
 
-    // Posição inicial aproximada no Brasil; o mapa será atualizado após geolocalização.
-    const map = L.map("map", {
-        zoomControl: true
-    }).setView([-15.7939, -47.8828], 4);
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
-
-    function formatAddress(address) {
-        if (!address) return "";
-        return [
-            address.road,
-            address.house_number,
-            address.suburb || address.neighbourhood,
-            address.city || address.town || address.village || address.municipality,
-            address.state,
-            address.postcode
-        ].filter(Boolean).join(", ");
-    }
-
-    async function reverseGeocode(latitude, longitude) {
-        // Nominatim público: use com moderação e não faça chamadas repetidas em sequência.
-        const url = new URL("https://nominatim.openstreetmap.org/reverse");
-        url.search = new URLSearchParams({
-            format: "jsonv2",
-            lat: String(latitude),
-            lon: String(longitude),
-            zoom: "18",
-            addressdetails: "1"
-        });
-
-        const response = await fetch(url, {
-            headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) {
-            throw new Error("O serviço de endereços não respondeu corretamente.");
-        }
-
-        const data = await response.json();
-        return formatAddress(data.address) || data.display_name || "";
-    }
-
-    function showCurrentPosition(position) {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
-        currentPosition = { latitude, longitude };
-
-        const point = [latitude, longitude];
-        map.setView(point, 16);
-
-        if (currentMarker) {
-            currentMarker.setLatLng(point);
-        } else {
-            currentMarker = L.marker(point).addTo(map);
-        }
-        currentMarker.bindPopup("Sua localização atual").openPopup();
-
-        return reverseGeocode(latitude, longitude);
-    }
-
-    async function locateUser(fillOrigin = true) {
-        if (!("geolocation" in navigator)) {
-            setStatus("Seu navegador não oferece geolocalização.");
-            return;
-        }
-
-        locateButton.disabled = true;
-        setStatus("Obtendo sua localização…");
-
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                try {
-                    const address = await showCurrentPosition(position);
-                    if (fillOrigin && address) {
-                        originInput.value = address;
-                    }
-                    setStatus(address
-                        ? "Localização encontrada. Você pode editar o endereço de partida."
-                        : "Localização encontrada, mas não foi possível obter o endereço.");
-                } catch (error) {
-                    // A posição e o mapa continuam funcionando mesmo se o Nominatim falhar.
-                    setStatus("Mapa centralizado na sua posição, mas não foi possível consultar o endereço. Tente novamente mais tarde.");
-                } finally {
-                    locateButton.disabled = false;
-                }
-            },
-            (error) => {
-                locateButton.disabled = false;
-
-                const messages = {
-                    1: "Permita o acesso à localização nas configurações do navegador.",
-                    2: "Não foi possível determinar sua localização.",
-                    3: "A solicitação de localização expirou. Tente novamente."
-                };
-                setStatus(messages[error.code] || "Não foi possível acessar sua localização.");
-            },
-            {
-                enableHighAccuracy: true,
-                timeout: 12000,
-                maximumAge: 60000
-            }
-        );
-    }
-
-    async function geocodeAddress(query) {
-        const url = new URL("https://nominatim.openstreetmap.org/search");
-        url.search = new URLSearchParams({
-            q: query,
-            format: "jsonv2",
-            limit: "1",
-            addressdetails: "1"
-        });
-
-        const response = await fetch(url, {
-            headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) {
-            throw new Error("Não foi possível consultar o endereço.");
-        }
-
-        const results = await response.json();
-        if (!results.length) {
-            throw new Error("Endereço não encontrado. Tente informar rua, cidade e estado.");
-        }
-
-        return results[0];
-    }
-
-    routeForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-
-        const destination = destinationInput.value.trim();
-        const origin = originInput.value.trim();
-
-        if (!origin && !destination) {
-            setStatus("Informe um endereço de partida ou destino, ou use o botão de localização.");
-            return;
-        }
-
-        searchButton.disabled = true;
-        setStatus("Buscando endereço…");
-
-        try {
-            // Se a partida não estiver preenchida, tenta usar a localização atual.
-            if (!origin && currentPosition) {
-                originInput.value = `${currentPosition.latitude}, ${currentPosition.longitude}`;
-            }
-
-            if (destination) {
-                const result = await geocodeAddress(destination);
-                const point = [Number(result.lat), Number(result.lon)];
-
-                if (destinationMarker) {
-                    destinationMarker.setLatLng(point);
-                } else {
-                    destinationMarker = L.marker(point).addTo(map);
-                }
-
-                destinationMarker.bindPopup(
-                    result.display_name || "Destino"
-                ).openPopup();
-
-                if (currentPosition) {
-                    const bounds = L.latLngBounds(
-                        [currentPosition.latitude, currentPosition.longitude],
-                        point
-                    );
-                    map.fitBounds(bounds.pad(0.18), { maxZoom: 15 });
-                } else {
-                    map.setView(point, 15);
-                }
-
-                setStatus("Destino encontrado no mapa. A busca de caronas ainda será implementada.");
-            } else {
-                await locateUser(true);
-            }
-        } catch (error) {
-            setStatus(error.message || "Ocorreu um erro ao buscar o endereço.");
-        } finally {
-            searchButton.disabled = false;
-        }
+async function generateAddress(o = true) {
+    const url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.search = new URLSearchParams({
+        format: "jsonv2",
+        lat: String(o ? originLatitude : destLatitude),
+        lon: String(o ? originLongitude : destLongitude),
+        zoom: "18",
+        addressdetails: "1"
     });
 
-    locateButton.addEventListener("click", () => locateUser(true));
-
-    roleToggle.addEventListener("change", () => {
-        const isDriver = roleToggle.checked;
-        passengerLabel.classList.toggle("active", !isDriver);
-        driverLabel.classList.toggle("active", isDriver);
-        // O toggle é apenas visual neste trabalho; a lógica de motorista/passageiro fica para depois.
-        setStatus(isDriver
-            ? "Modo motorista selecionado (visual; ainda sem funcionalidade)."
-            : "Modo passageiro selecionado (visual; ainda sem funcionalidade).");
+    const response = await fetch(url, {
+        headers: { "Accept": "application/json" }
     });
 
-    // Tenta obter a posição ao abrir. O navegador solicitará permissão ao usuário.
-    // A página precisa estar em HTTPS ou localhost para geolocalização funcionar.
-    if ("geolocation" in navigator) {
-        locateUser(false);
+    if (!response.ok) {
+        throw new Error("O serviço de endereços não respondeu corretamente.");
+    }
+
+    const data = await response.json();
+    return formatAddress(data.address) || data.display_name || "";
+}
+
+async function geocodeAddress(query) {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.search = new URLSearchParams({
+        q: query,
+        format: "jsonv2",
+        limit: "1",
+        addressdetails: "1"
+    });
+
+    const response = await fetch(url, {
+        headers: { "Accept": "application/json" }
+    });
+
+    if (!response.ok) {
+        throw new Error("Não foi possível consultar o endereço.");
+    }
+
+    const results = await response.json();
+    
+    return results[0];
+}
+
+function setMapView(o = true) {
+    if (o) {
+        map.setView([ originLatitude, originLongitude ], 18);
     } else {
-        setStatus("Geolocalização não está disponível neste navegador.");
+        map.setView([destLatitude, destLongitude], 18);
+    }
+}
+
+async function locateClick() {
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        originLatitude = pos.coords.latitude;
+        originLongitude = pos.coords.longitude;
+    });
+
+    setMapView(true);
+
+    originMarker.setLatLng([originLatitude, originLongitude]);
+
+    origin.value = await generateAddress(true);
+}
+
+async function setOrigin() {
+    const results = await geocodeAddress(origin.value);
+
+    originLatitude = Number(results.lat);
+    originLongitude = Number(results.lon);
+
+    originMarker.setLatLng([originLatitude, originLongitude]);
+
+    setMapView(true);
+}
+
+async function setDest() {
+    const results = await geocodeAddress(dest.value);
+
+    destLatitude = Number(results.lat);
+    destLongitude = Number(results.lon);
+
+    if (destMarker) {
+        destMarker.setLatLng([destLatitude, destLongitude])
+    } else {
+        destMarker = L.marker([destLatitude, destLongitude]).addTo(map);
     }
 
-    // Corrige o tamanho do mapa quando o layout muda entre desktop e celular.
-    window.addEventListener("resize", () => {
-        map.invalidateSize();
+    setMapView(false);
+}
+
+
+function drawRoute() {
+    const start = L.latLng(
+        Number(originLatitude),
+        Number(originLongitude)
+    );
+
+    const end = L.latLng(
+        Number(destLatitude),
+        Number(destLongitude)
+    );
+
+    // Verifica se as coordenadas são válidas
+    if (![originLatitude, originLongitude,
+        destLatitude, destLongitude].every(
+            value => Number.isFinite(Number(value))
+        )) {
+        throw new Error("Coordenadas inválidas.");
+    }
+
+    // Cria o controle somente na primeira execução
+    if (!routingControl) {
+        routingControl = L.Routing.control({
+            waypoints: [start, end],
+
+            router: L.Routing.osrmv1({
+                serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+
+            addWaypoints: false,
+            routeWhileDragging: false,
+            draggableWaypoints: false
+        }).addTo(map);
+
+    } else {
+        // Atualiza os pontos caso o controle já exista
+        routingControl.setWaypoints([start, end]);
+    }
+}
+
+
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        originLatitude = pos.coords.latitude;
+        originLongitude = pos.coords.longitude;
+
+        map = L.map('map').setView([ originLatitude, originLongitude ], 18);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        originMarker = L.marker([originLatitude, originLongitude]).addTo(map);
+
+        origin.value = await generateAddress(true);
     });
-})();
+} else {
+    map.innerHTML = "Ops! Seu navegador não suporta geolocalização!";
+    locateButton.disabled = true;
+    rideButton.disabled = true;
+}
+
+locateButton.addEventListener("click", locateClick);
+origin.addEventListener("focusout", setOrigin);
+dest.addEventListener("focusout", setDest);
+rideButton.addEventListener("click", async (e) => {
+    e.preventDefault();
+
+    try {
+        await setOrigin();
+        await setDest();
+
+        drawRoute();
+
+    } catch (error) {
+        console.error("Erro ao calcular rota:", error);
+    }
+});

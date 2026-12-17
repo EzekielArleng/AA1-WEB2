@@ -23,5 +23,121 @@ function loadBg() {
     svg.innerHTML = str
 }
 
+// O primeiro passo seria isso aqui: criar a Fetch API que busca no back-end a página retornada por /main
+const loginPage = document.getElementById("login-page");
+const loginForm = document.getElementById("flex-container");
+const mapPage = document.getElementById("map-page");
+
+function loadStylesheet(linkElement) {
+    const href = new URL(
+        linkElement.getAttribute("href"),
+        window.location.href
+    ).href;
+
+    const alreadyLoaded = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .some(link => link.href === href);
+
+    if (alreadyLoaded) {
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+        const link = linkElement.cloneNode(true);
+
+        link.onload = resolve;
+        link.onerror = () => reject(
+            new Error(`Erro ao carregar CSS: ${href}`)
+        );
+
+        document.head.appendChild(link);
+    });
+}
+
+function loadScript(scriptElement) {
+    const src = new URL(
+        scriptElement.getAttribute("src"),
+        window.location.href
+    ).href;
+
+    const alreadyLoaded = [...document.scripts]
+        .some(script => script.src === src);
+
+    if (alreadyLoaded) {
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve, reject) => {
+        const script = scriptElement.cloneNode(true);
+
+        script.async = false;
+        script.onload = resolve;
+        script.onerror = () => reject(
+            new Error(`Erro ao carregar JavaScript: ${src}`)
+        );
+
+        document.body.appendChild(script);
+    });
+}
+
+async function mountMapPage(html) {
+    const parser = new DOMParser();
+    const parsedHTML = parser.parseFromString(html, "text/html");
+
+    const navbar = parsedHTML.querySelector("#flex-navbar");
+    const map = parsedHTML.querySelector("#map");
+
+    if (!navbar || !map) {
+        throw new Error("O HTML recebido não contém os elementos do mapa.");
+    }
+
+    // Insere os elementos no documento principal.
+    mapPage.replaceChildren(
+        document.importNode(navbar, true),
+        document.importNode(map, true)
+    );
+
+    // Carrega os CSS na ordem em que aparecem no main.html.
+    for (const link of parsedHTML.querySelectorAll(
+        'link[rel="stylesheet"][href]'
+    )) {
+        await loadStylesheet(link);
+    }
+
+    loginPage.hidden = true;
+    mapPage.hidden = false;
+
+    // Carrega os scripts na ordem em que aparecem no main.html.
+    for (const script of parsedHTML.querySelectorAll("script[src]")) {
+        await loadScript(script);
+    }
+}
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const formData = new URLSearchParams(new FormData(loginForm));
+
+    try {
+        const response = await fetch("/main", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData.toString()
+        });
+
+        const responseText = await response.text();
+
+        if (!response.ok) {
+            throw new Error(responseText);
+        }
+
+        await mountMapPage(responseText);
+    } catch (error) {
+        console.error("Erro durante o login:", error);
+        alert(error.message);
+    }
+});
+
 window.addEventListener("load", loadBg);
 window.addEventListener("resize", loadBg);
