@@ -84,6 +84,8 @@ function setMapView(o = true) {
 }
 
 async function locateClick() {
+    document.getElementById("loading").classList.add("opaque");
+
     navigator.geolocation.getCurrentPosition(async (pos) => {
         originLatitude = pos.coords.latitude;
         originLongitude = pos.coords.longitude;
@@ -94,9 +96,13 @@ async function locateClick() {
     originMarker.setLatLng([originLatitude, originLongitude]);
 
     origin.value = await generateAddress(true);
+
+    document.getElementById("loading").classList.remove("opaque");
 }
 
 async function setOrigin() {
+    document.getElementById("loading").classList.add("opaque");
+
     const results = await geocodeAddress(origin.value);
 
     originLatitude = Number(results.lat);
@@ -105,9 +111,13 @@ async function setOrigin() {
     originMarker.setLatLng([originLatitude, originLongitude]);
 
     setMapView(true);
+
+    document.getElementById("loading").classList.remove("opaque");
 }
 
 async function setDest() {
+    document.getElementById("loading").classList.add("opaque");
+
     const results = await geocodeAddress(dest.value);
 
     destLatitude = Number(results.lat);
@@ -120,10 +130,14 @@ async function setDest() {
     }
 
     setMapView(false);
+
+    document.getElementById("loading").classList.remove("opaque");
 }
 
 
 function drawRoute() {
+    document.getElementById("loading").classList.add("opaque");
+
     const start = L.latLng(
         Number(originLatitude),
         Number(originLongitude)
@@ -160,6 +174,8 @@ function drawRoute() {
         // Atualiza os pontos caso o controle já exista
         routingControl.setWaypoints([start, end]);
     }
+
+    document.getElementById("loading").classList.remove("opaque");
 }
 
 
@@ -191,11 +207,15 @@ dest.addEventListener("focusout", setDest);
 rideButton.addEventListener("click", async (e) => {
     e.preventDefault();
 
+    document.getElementById("loading").classList.add("opaque");
+
     try {
         await setOrigin();
         await setDest();
 
         drawRoute();
+
+        document.getElementById("loading").classList.remove("opaque");
 
     } catch (error) {
         console.error("Erro ao calcular rota:", error);

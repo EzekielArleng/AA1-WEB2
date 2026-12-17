@@ -57,6 +57,40 @@ body {
     height: 100%;
 }
 
+#loading {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+#loading.opaque {
+    opacity: 1;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.6);
+
+    position: fixed;
+    z-index: 100;
+
+    #spin {
+        position: relative;
+        box-sizing: border-box;
+        border: 24px solid white;
+        border-top: 24px solid var(--ufscarro-orange);
+        border-radius: 50%;
+        height: 128px;
+        width: 128px;
+        animation: loading-spin 1s linear infinite;
+    }
+}
+
+@keyframes loading-spin {
+    0%   { transform: rotate(0deg);   }
+    100% { transform: rotate(360deg); }
+}
+
 /* Container flex da página de login */
 #flex-container {
     display: flex;

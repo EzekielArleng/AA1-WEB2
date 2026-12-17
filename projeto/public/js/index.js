@@ -138,6 +138,9 @@ async function mountMapPage(html) {
 loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    // Ativa animação de loading
+    document.getElementById("loading").classList.add("opaque");
+
     const formData = new URLSearchParams(new FormData(loginForm));
 
     try {
@@ -156,6 +159,9 @@ loginForm.addEventListener("submit", async (event) => {
         }
 
         await mountMapPage(responseText);
+
+        // Desativa animação de loading
+        document.getElementById("loading").classList.remove("opaque");
     } catch (error) {
         console.error("Erro durante o login:", error);
         alert(error.message);
